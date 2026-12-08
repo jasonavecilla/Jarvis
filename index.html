@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS Command Center — 100% Offline Web Dev Co-Pilot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Boot Overlay -->
+  <div id="bootOverlay" role="dialog" aria-modal="true" aria-label="JARVIS System Boot">
+    <div class="boot-box">
+      <div class="arc-ring"><div class="arc-core"></div></div>
+      <div class="mono cyan" style="font-size:11px; letter-spacing:0.16em;">STARK-GRADE OFFLINE RUNTIME</div>
+      <h1 style="font-size:22px; margin:4px 0 6px;">J.A.R.V.I.S. COMMAND CENTER</h1>
+      <p class="dim" style="font-size:12.5px;">100% offline web development co-pilot with zero external APIs or CDNs, local browser persistence, and spoken Git/terminal telemetry.</p>
+      <div class="boot-log">
+        <div><span class="ok">[OK]</span> Offline Knowledge Matrix &amp; Git Error Engine loaded</div>
+        <div><span class="ok">[OK]</span> Browser localStorage persistence verified</div>
+        <div><span class="ok">[OK]</span> Web Speech synthesis &amp; Web Audio ambient synth ready</div>
+        <div><span class="ok">[OK]</span> Proactive Nudge Co-Pilot armed</div>
+      </div>
+      <div class="boot-actions">
+        <button id="btnBootVoice" class="primary">Initialize JARVIS (With Voice)</button>
+        <button id="btnBootSilent">Quick Enter (Silent)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Login / Logout Modal -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Operator Session Control">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="mono cyan" style="font-size:10.5px; letter-spacing:0.12em;">SESSION AUTHENTICATION</div>
+          <h2 id="authTitle" style="font-size:17px;">Operator Session</h2>
+        </div>
+        <button id="btnCloseAuthModal" aria-label="Close modal">✕</button>
+      </div>
+      <p id="authDesc" class="dim" style="font-size:12px; margin-bottom:12px;">
+        Sign in to unlock voice synthesis, ambient HUD audio, and the proactive co-pilot. Logging out pauses audio and locks the session.
+      </p>
+      <form id="authForm" class="form-stack">
+        <label class="dim" style="font-size:11.5px;">Operator Callsign</label>
+        <input id="callsignInput" type="text" maxlength="32" placeholder="e.g., Operator, Stark Dev, Jason" required />
+        <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+          <button type="submit" class="primary">Log In &amp; Activate</button>
+          <button type="button" id="btnLogoutSession" class="danger">Log Out &amp; Pause Audio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Train AI Brain Modal -->
+  <div id="trainModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Train AI Brain">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="mono cyan" style="font-size:10.5px; letter-spacing:0.12em;">LOCAL BRAIN EXTENSION</div>
+          <h2 style="font-size:17px;">+ Train AI Brain</h2>
+        </div>
+        <button id="btnCloseTrainModal" aria-label="Close train modal">✕</button>
+      </div>
+      <p class="dim" style="font-size:12px; margin-bottom:12px;">
+        Saved entries persist in your current browser's <code>localStorage</code> and appear immediately in My Added Modules and the Knowledge Matrix.
+      </p>
+      <form id="trainForm" class="form-stack">
+        <input id="trainTitle" type="text" placeholder="Module title (e.g., Squash last 2 commits)" required />
+        <div class="form-row-2">
+          <select id="trainCategory">
+            <option value="git">Git &amp; GitHub</option>
+            <option value="terminal">Terminal</option>
+            <option value="html">HTML / UI</option>
+            <option value="css">CSS</option>
+            <option value="js">JavaScript</option>
+          </select>
+          <input id="trainTags" type="text" placeholder="Tags (e.g., git, rebase, fix)" />
+        </div>
+        <textarea id="trainCode" rows="4" class="mono" placeholder="Enter command, snippet, or HTML/CSS/JS code..." required></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" id="btnCancelTrain">Cancel</button>
+          <button type="submit" class="primary">Save to Local Brain</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-orb"></div>
+          <div>
+            <div style="font-weight:700; font-size:13.5px; letter-spacing:0.06em;">JARVIS HUD</div>
+            <div class="mono dim" style="font-size:10px;">OFFLINE CO-PILOT</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary sections">
+          <button class="nav-btn active" data-jump="secMatrix">
+            <span>Knowledge Matrix</span>
+            <span id="navMatrixCount" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-jump="secBuilders">
+            <span>Command &amp; Commit</span>
+            <span class="nav-badge">CLI</span>
+          </button>
+          <button class="nav-btn" data-jump="secTelemetry">
+            <span>Git Voice Monitor</span>
+            <span class="nav-badge">LIVE</span>
+          </button>
+          <button class="nav-btn" data-jump="secAdded">
+            <span>My Added Modules</span>
+            <span id="navAddedCount" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-jump="secSandbox">
+            <span>Live Sandbox</span>
+            <span class="nav-badge">DOM</span>
+          </button>
+        </nav>
+      </div>
+
+      <div id="voiceWidget" class="voice-widget">
+        <div class="mono cyan" style="font-size:10px; letter-spacing:0.1em;">VOICE TELEMETRY</div>
+        <div id="voiceStatusLabel" class="dim" style="font-size:11px; margin-top:2px;">Standby</div>
+        <div class="wave-bars" aria-hidden="true">
+          <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+          <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+          <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+        </div>
+        <div style="display:flex; gap:6px; justify-content:center;">
+          <button id="btnSpeakTest" style="padding:4px 8px; font-size:11px;">Speak Tip</button>
+          <button id="btnToggleVoice" style="padding:4px 8px; font-size:11px;">Voice: ON</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="status-pill"><span class="dot-live"></span>100% OFFLINE</span>
+          <span id="sessionBadge" class="status-pill mono">OPERATOR: GUEST</span>
+        </div>
+
+        <div class="clock-center">
+          <div id="liveClock" class="clock-time">--:--:--</div>
+          <div id="liveDate" class="clock-date">Loading date...</div>
+        </div>
+
+        <div class="top-controls">
+          <div class="search-wrap">
+            <input id="globalSearch" type="search" placeholder="Search (cat:git, tag:fix)..." aria-label="Search knowledge matrix" />
+            <span class="kbd-hint">/</span>
+          </div>
+          <button id="btnToggleGrid" title="Toggle HUD background grid">Grid: ON</button>
+          <button id="btnToggleAmbient" title="Toggle offline Web Audio ambient hum">Ambient: OFF</button>
+          <button id="btnOpenTrain" class="primary">+ Train AI Brain</button>
+          <button id="btnOpenAuth">Login / Logout</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Row 1: Overview, Core Globe, Proactive Nudge Bot -->
+        <section class="bento-top">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Core Overview</span>
+              <span class="mono ok" style="font-size:10.5px;">NOMINAL</span>
+            </div>
+            <div class="metric-row"><span class="dim">Storage Mode</span><span class="mono cyan">localStorage</span></div>
+            <div class="metric-row"><span class="dim">External APIs / CDNs</span><span class="mono ok">0 (Isolated)</span></div>
+            <div class="metric-row"><span class="dim">Built-in Workflows</span><span id="statBuiltIn" class="mono">0</span></div>
+            <div class="metric-row"><span class="dim">Custom Trained</span><span id="statCustom" class="mono cyan">0</span></div>
+            <div class="metric-row"><span class="dim">Session State</span><span id="statSession" class="mono ok">ACTIVE</span></div>
+          </div>
+
+          <div class="panel core-panel">
+            <div class="globe-orb">
+              <div class="mono cyan" style="font-size:10px; letter-spacing:0.12em;">AI CORE</div>
+              <div style="font-size:18px; font-weight:700; letter-spacing:0.08em;">JARVIS</div>
+              <div class="mono dim" style="font-size:10px;">v4.2 OFFLINE</div>
+            </div>
+            <div style="font-size:13px; font-weight:600;">Terminal, Git &amp; Web Dev Co-Pilot</div>
+            <p class="dim" style="font-size:11.5px; max-width:420px; margin-top:3px;">
+              Press <code>/</code> to search snippets, build Git/CLI commands, run error/success voice diagnostics, or preview HTML/CSS/JS live.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Proactive Nudge Bot</span>
+              <span id="nudgeModeBadge" class="mono cyan" style="font-size:10.5px;">AUTO: ON</span>
+            </div>
+            <div class="nudge-box">
+              <div id="nudgeText" class="nudge-msg">
+                Ready when you are. Check your working tree status before rebasing or pushing to GitHub Pages.
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnNextNudge" class="primary" style="padding:4px 9px; font-size:11px;">Suggest Next</button>
+                <button id="btnToggleNudgeAuto" style="padding:4px 9px; font-size:11px;">Auto-Nudge: ON</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: Knowledge Matrix & Command/Commit Builders -->
+        <section class="bento-mid">
+          <div id="secMatrix" class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Knowledge Matrix</span>
+              <span id="matrixResultCount" class="mono dim" style="font-size:11px;">0 items</span>
+            </div>
+            <div id="categoryTabs" class="tabs-bar" role="tablist" aria-label="Snippet categories"></div>
+            <div id="matrixGrid" class="matrix-grid"></div>
+          </div>
+
+          <div id="secBuilders" class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Command &amp; Commit Builders</span>
+              <span class="mono cyan" style="font-size:10.5px;">GIT + CLI</span>
+            </div>
+
+            <div class="form-stack" style="margin-bottom:14px;">
+              <div class="mono dim" style="font-size:11px;">TERMINAL COMMAND BUILDER</div>
+              <div class="form-row-2">
+                <select id="cmdAction" aria-label="Command action">
+                  <option value="status">git status -sb</option>
+                  <option value="pull-rebase">git pull --rebase origin main</option>
+                  <option value="push-u">git push -u origin</option>
+                  <option value="restore-file">git checkout --</option>
+                  <option value="reset-soft">git reset --soft HEAD~1</option>
+                  <option value="branch-new">git switch -c</option>
+                  <option value="gh-pages-check">git branch -a &amp;&amp; git remote -v</option>
+                </select>
+                <input id="cmdTarget" type="text" placeholder="Branch / file (e.g., main, index.html)" />
+              </div>
+              <div id="builtCommandPreview" class="code-box">git status -sb</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnCopyCommand" class="primary">Copy Command</button>
+                <button id="btnSpeakCommand">Speak Command</button>
+              </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid rgba(45, 226, 255, 0.14); margin:10px 0;" />
+
+            <div class="form-stack">
+              <div class="mono dim" style="font-size:11px;">CONVENTIONAL COMMIT FORMATTER</div>
+              <div class="form-row-2">
+                <select id="commitType" aria-label="Commit type">
+                  <option value="feat">feat</option>
+                  <option value="fix">fix</option>
+                  <option value="chore">chore</option>
+                  <option value="docs">docs</option>
+                  <option value="refactor">refactor</option>
+                  <option value="style">style</option>
+                </select>
+                <input id="commitScope" type="text" placeholder="Scope (e.g., hud, git, sandbox)" />
+              </div>
+              <input id="commitMsg" type="text" placeholder="Short summary (e.g., add voice alert for push errors)" />
+              <div id="builtCommitPreview" class="code-box">git commit -m "feat: update workspace"</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnCopyCommit" class="primary">Copy Commit</button>
+                <button id="btnSpeakCommit">Speak Commit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 3: Git/Terminal Error & Success Voice Monitor, My Added Modules, Live Sandbox -->
+        <section class="bento-bot">
+          <div id="secTelemetry" class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Terminal &amp; Git Voice Monitor</span>
+              <span class="mono ok" style="font-size:10.5px;">VOICE ALERT</span>
+            </div>
+            <p class="dim" style="font-size:11.5px; margin-bottom:8px;">
+              Paste a terminal/Git error or run a check. JARVIS diagnoses common GitHub/terminal issues, suggests a fix, and speaks error alerts or success confirmations out loud.
+            </p>
+            <div class="form-stack">
+              <textarea id="termInput" rows="3" class="mono" placeholder="Paste terminal output or Git error (e.g., error: failed to push some refs, merge conflict, permission denied)..."></textarea>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnAnalyzeTerm" class="primary">Diagnose &amp; Speak</button>
+                <button id="btnSimSuccess" style="border-color:rgba(34,197,94,0.45); color:#bbf7d0;">Simulate Success</button>
+                <button id="btnSimError" style="border-color:rgba(244,63,94,0.45); color:#fecdd3;">Simulate Push Error</button>
+              </div>
+              <div id="diagResult" class="code-box" style="max-height:110px;">Awaiting terminal output or simulation...</div>
+              <div id="btnApplyFixWrap" style="display:none;">
+                <button id="btnCopyFix" style="padding:4px 9px; font-size:11px;">Copy Suggested Fix</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="secAdded" class="panel">
+            <div class="panel-head">
+              <span class="panel-title">My Added Modules</span>
+              <span id="addedBadgeCount" class="mono cyan" style="font-size:11px;">0 saved</span>
+            </div>
+            <form id="quickAddForm" class="form-stack">
+              <div class="form-row-2">
+                <input id="quickTitle" type="text" placeholder="Quick title..." required />
+                <select id="quickCat">
+                  <option value="git">Git</option>
+                  <option value="terminal">Terminal</option>
+                  <option value="html">HTML</option>
+                  <option value="css">CSS</option>
+                  <option value="js">JS</option>
+                </select>
+              </div>
+              <input id="quickCode" type="text" class="mono" placeholder="Command or snippet..." required />
+              <button type="submit" class="primary">Quick Add to Local Brain</button>
+            </form>
+            <div id="addedModulesList" class="added-list"></div>
+          </div>
+
+          <div id="secSandbox" class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Live Sandbox</span>
+              <div style="display:flex; gap:5px;">
+                <button id="btnRunSandbox" class="primary" style="padding:3px 8px; font-size:11px;">Run</button>
+                <button id="btnResetSandbox" style="padding:3px 8px; font-size:11px;">Reset</button>
+              </div>
+            </div>
+            <textarea id="sandboxCode" rows="4" class="mono" style="margin-bottom:8px;" aria-label="Sandbox HTML CSS JS code"><div style="font-family:system-ui,sans-serif; padding:14px; background:#071926; color:#e6f7ff; border-radius:10px; border:1px solid #2de2ff;">
+  <h3 style="margin:0 0 6px; color:#2de2ff;">JARVIS Offline Sandbox</h3>
+  <p style="margin:0; font-size:13px; color:#9ec5da;">Click <strong>Preview</strong> on any snippet card to test it live here.</p>
+</div></textarea>
+            <iframe id="sandboxFrame" class="sandbox-frame" sandbox="allow-scripts" title="Live Sandbox Preview"></iframe>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
